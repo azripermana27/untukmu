@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Untuk Nadia, dari Azri</title>
+  <style>
+    :root{
+      --bg-gradient: linear-gradient(180deg, rgba(255,241,243,0.65), rgba(255,250,240,0.65));
+      --accent: #f973a8; /* pink */
+      --muted: #6b7280;
+      --card-bg: rgba(255,255,255,0.85);
+      --glass: rgba(255,255,255,0.6);
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', Arial;
+    }
+
+    html,body{height:100%;margin:0;-webkit-font-smoothing:antialiased}
+    body{
+      background: var(--bg-gradient), url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat fixed;
+      display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(255,239,241,0.45), rgba(255,250,240,0.45));pointer-events:none}
+
+    .card{
+      width:100%;max-width:820px;background:var(--card-bg);backdrop-filter: blur(6px);border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,0.12);padding:32px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.6)
+    }
+
+    h1{margin:0;font-size:22px;color:#7f1d6b}
+    p.lead{margin-top:6px;color:var(--muted)}
+
+    .letter{
+      margin-top:20px;background:linear-gradient(180deg,#fff 0%, #fff8 100%);padding:22px;border-radius:12px;font-size:16px;line-height:1.7;color:#2b2b2b;min-height:260px;white-space:pre-wrap;
+    }
+
+    .controls{display:flex;gap:10px;margin-top:18px;align-items:center}
+    .btn{cursor:pointer;padding:8px 12px;border-radius:10px;border:none;font-weight:600}
+    .btn.play{background:linear-gradient(90deg,#ff9ccf,#ff7aa2);color:white}
+    .btn.copy{background:#fff;border:1px solid rgba(0,0,0,0.06)}
+
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}
+
+    /* typing cursor */
+    .cursor{display:inline-block;width:2px;height:1.1em;background:#7f1d6b;margin-left:6px;vertical-align:bottom;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    footer{margin-top:18px;text-align:right}
+
+    /* responsive */
+    @media (max-width:600px){
+      .card{padding:20px;border-radius:14px}
+      h1{font-size:18px}
+      .letter{font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card" role="main">
+    <header>
+      <h1>Untuk Nadia, dari Azri</h1>
+      <p class="lead">Sebuah surat kecil — dari jauh, dengan sepenuh hati.</p>
+    </header>
+
+    <section class="letter" id="letter" aria-live="polite"></section>
+
+    <div class="controls">
+      <button class="btn play" id="playBtn">Mainkan Musik</button>
+      <button class="btn copy" id="copyBtn">Salin Surat</button>
+      <button class="btn copy" id="downloadBtn">Unduh .txt</button>
+      <span style="flex:1"></span>
+      <span style="color:var(--muted);font-size:13px">Dari, <strong>Azri</strong></span>
+    </div>
+
+    <footer>
+      <button onclick="window.print()" class="btn copy">Cetak / Simpan PDF</button>
+    </footer>
+  </div>
+
+  <!-- audio (default jalan manual karena autoplay sering diblokir) -->
+  <audio id="bgAudio" loop preload="auto">
+    <source src="Nadhif Basalamah - bergema sampai selamanya (Official Lyric Video).mp3" type="audio/mpeg">
+    <!-- Jika link mati, ganti dengan link MP3 lain yang kamu suka -->
+  </audio>
+
+  <script>
+    const letterText = `Untuk kamu, yang masih aku rindukan dari jauh
+
+Hai kamu…
+Entah kenapa, akhir-akhir ini aku sering merasa sepi — bukan karena aku sendiri, tapi karena aku mulai jarang dengar kabar darimu. Rasanya aneh, ya? Dulu kita bisa ngobrol tentang apa saja, sekarang kadang cuma bisa saling diam. Tapi meski begitu, satu hal yang nggak berubah: aku masih ingin kamu tahu kalau aku tetap di sini, masih ingin berjuang untuk kita.
+
+Aku nggak minta kamu langsung seperti dulu, aku cuma ingin sedikit ruang — untuk kita sama-sama belajar memperbaiki yang mulai renggang. Aku tahu jarak kadang bikin kita lelah, tapi aku percaya kalau dua hati sama-sama tulus, jarak nggak akan menang.
+
+Aku masih ingin dengar ceritamu, tawa kamu, dan hal-hal kecil yang dulu bikin hari-hariku hangat. Aku masih ingin jadi orang yang kamu ingat waktu lagi capek, bukan sekadar nama di layar chat.
+
+Jadi kalau suatu hari nanti kamu ragu, ingat aja… ada seseorang di sini yang tetap percaya sama "kita".
+Aku nggak akan menyerah, selama hatimu masih punya sedikit ruang untukku.
+
+Dari aku,
+yang masih menunggu dengan tenang,
+Azri.`;
+
+    const letterEl = document.getElementById('letter');
+    const playBtn = document.getElementById('playBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const audio = document.getElementById('bgAudio');
+
+    // Typing effect
+    let i = 0;
+    const speed = 18; // ms per character (ubah untuk lebih cepat/lambat)
+
+    function typeNext() {
+      if (i <= letterText.length) {
+        letterEl.textContent = letterText.slice(0, i);
+        // add blinking cursor
+        if (i < letterText.length) {
+          const cursor = document.createElement('span');
+          cursor.className = 'cursor';
+          // ensure last child cursor
+          if (!letterEl.lastElementChild || !letterEl.lastElementChild.classList.contains('cursor')) {
+            letterEl.appendChild(cursor);
+          }
+        }
+        i++;
+        setTimeout(typeNext, speed);
+      } else {
+        // remove cursor
+        const last = letterEl.querySelector('.cursor');
+        if (last) last.remove();
+      }
+    }
+
+    // start typing after small delay
+    setTimeout(typeNext, 600);
+
+    // play / pause audio
+    let playing = false;
+    playBtn.addEventListener('click', () => {
+      if (!playing) {
+        audio.play().catch(()=>{});
+        playBtn.textContent = 'Pause Musik';
+        playing = true;
+      } else {
+        audio.pause();
+        playBtn.textContent = 'Mainkan Musik';
+        playing = false;
+      }
+    });
+
+    // copy letter
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(letterText);
+        copyBtn.textContent = 'Tersalin!';
+        setTimeout(()=>copyBtn.textContent='Salin Surat',2000);
+      } catch (e) {
+        copyBtn.textContent = 'Gagal Salin';
+        setTimeout(()=>copyBtn.textContent='Salin Surat',2000);
+      }
+    });
+
+    // download as .txt
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([letterText], {type: 'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'surat-untuk-nadia.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
